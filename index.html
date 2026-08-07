@@ -1,0 +1,342 @@
+<!DOCTYPE html>  <html>  
+<head>  <title>Quiz Dark Online</title>  <style>  
+  
+body{  
+background:#050505;  
+color:white;  
+font-family:Arial;  
+text-align:center;  
+}  
+  
+.caixa{  
+background:#151515;  
+width:85%;  
+max-width:450px;  
+margin:40px auto;  
+padding:30px;  
+border-radius:20px;  
+}  
+  
+  
+button,input{  
+  
+width:90%;  
+padding:15px;  
+margin:10px;  
+border:none;  
+border-radius:15px;  
+font-size:18px;  
+  
+}  
+  
+  
+button{  
+background:#333;  
+color:white;  
+}  
+  
+  
+button:hover{  
+background:#555;  
+}  
+  
+  
+#jogo,#admin,#login{  
+display:none;  
+}  
+  
+  
+.resposta{  
+background:#222;  
+padding:10px;  
+margin:10px;  
+border-radius:10px;  
+}  
+  
+  
+#admBtn{  
+  
+position:fixed;  
+right:10px;  
+bottom:10px;  
+width:60px;  
+font-size:12px;  
+  
+}  
+  
+</style>  </head>  <body>  <h1>🎮 QUIZ DARK</h1>  <div class="caixa" id="inicio">  <h2>Bem-vindo</h2>  <button onclick="jogar()">  
+▶ JOGAR  
+</button>  </div>  <button id="admBtn" onclick="abrirLogin()">  
+ADM  
+</button>  <div class="caixa" id="jogo">  <h2 id="pergunta"></h2>  <input id="resposta" placeholder="Sua resposta">  <button onclick="proxima()">  
+AVANÇAR  
+</button>  </div>  <div class="caixa" id="login">  <h2>ADMIN</h2>  <input id="user" placeholder="Login">  <input id="pass" type="password" placeholder="Senha">  <button onclick="entrar()">  
+ENTRAR  
+</button>  </div>  <div class="caixa" id="admin">  <h2>Respostas</h2>  <div id="lista"></div>  </div>  <script type="module">  
+  
+  
+// COLOQUE SUA CONFIGURAÇÃO AQUI  
+  
+import { initializeApp } from   
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";  
+  
+  
+import {   
+getFirestore,  
+collection,  
+addDoc,  
+getDocs  
+}  
+from  
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";  
+  
+  
+  
+const firebaseConfig = {  
+  
+  
+apiKey:"AIzaSyDSlVjD8F5XSLnWPi02XUROmBtnKLtxmp4",  
+  
+authDomain:"quiz-game-84411.firebaseapp.com",  
+  
+projectId:"quiz-game-84411",  
+  
+};  
+  
+  
+  
+const app = initializeApp(firebaseConfig);  
+  
+const db = getFirestore(app);  
+  
+  
+  
+  
+  
+let perguntas=[  
+  
+"Qual seu nome?",  
+  
+"Qual sua idade?",  
+  
+"Qual sua cor favorita?",  
+  
+"Qual jogo você gosta?",  
+  
+"O que você gosta de fazer?",  
+  
+"Qual sua comida favorita?",  
+  
+"Qual seu animal favorito?",  
+  
+"Qual sua música favorita?",  
+  
+"Qual seu maior sonho?",  
+  
+"Qual aplicativo mais usa?",  
+  
+"Você gosta de tecnologia?",  
+  
+"Qual seu hobby?",  
+  
+"Qual lugar quer visitar?",  
+  
+"Como você se descreve?",  
+  
+"Deixe uma mensagem"  
+  
+];  
+  
+  
+  
+let atual=0;  
+  
+let respostas=[];  
+  
+  
+  
+window.jogar=function(){  
+  
+inicio.style.display="none";  
+  
+jogo.style.display="block";  
+  
+mostrarPergunta();  
+  
+}  
+  
+  
+  
+function mostrarPergunta(){  
+  
+pergunta.innerHTML=perguntas[atual];  
+  
+}  
+  
+  
+  
+  
+window.proxima=function(){  
+  
+  
+if(resposta.value==""){  
+  
+alert("Responda");  
+  
+return;  
+  
+}  
+  
+  
+respostas.push({  
+  
+pergunta:perguntas[atual],  
+  
+resposta:resposta.value  
+  
+});  
+  
+  
+resposta.value="";  
+  
+atual++;  
+  
+  
+if(atual < perguntas.length){  
+  
+mostrarPergunta();  
+  
+}  
+  
+else{  
+  
+  
+salvar();  
+  
+  
+}  
+  
+}  
+  
+  
+  
+  
+async function salvar(){  
+  
+  
+await addDoc(  
+  
+collection(db,"jogadores"),  
+  
+{  
+  
+respostas:respostas,  
+  
+data:new Date()  
+  
+}  
+  
+);  
+  
+  
+alert("Quiz enviado!");  
+  
+location.reload();  
+  
+  
+}  
+  
+  
+  
+  
+window.abrirLogin=function(){  
+  
+login.style.display="block";  
+  
+}  
+  
+  
+  
+  
+window.entrar=function(){  
+  
+  
+if(  
+user.value=="knDONO" &&  
+pass.value=="DONOkln"  
+){  
+  
+  
+inicio.style.display="none";  
+  
+jogo.style.display="none";  
+  
+login.style.display="none";  
+  
+admin.style.display="block";  
+  
+  
+verRespostas();  
+  
+  
+}  
+  
+else{  
+  
+alert("Login errado");  
+  
+}  
+  
+}  
+  
+  
+  
+  
+  
+async function verRespostas(){  
+  
+  
+lista.innerHTML="";  
+  
+  
+let dados=  
+await getDocs(  
+collection(db,"jogadores")  
+);  
+  
+  
+  
+dados.forEach(doc=>{  
+  
+  
+lista.innerHTML +=  
+"<hr>";  
+  
+  
+doc.data().respostas.forEach(r=>{  
+  
+  
+lista.innerHTML+=`  
+  
+<div class="resposta">  
+  
+<b>${r.pergunta}</b><br>  
+  
+${r.resposta}  
+  
+</div>  
+  
+`;  
+  
+});  
+  
+  
+});  
+  
+  
+}  
+  
+  
+  
+</script>  </body>  
+</html>
